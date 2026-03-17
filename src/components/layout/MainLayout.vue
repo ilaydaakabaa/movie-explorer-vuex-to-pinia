@@ -11,7 +11,7 @@ import AppSidebar from './AppSidebar.vue'
       <AppSidebar />
 
       <main class="main-layout__content">
-        <router-view />
+        <slot></slot>
       </main>
     </div>
   </div>

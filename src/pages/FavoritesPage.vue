@@ -1,12 +1,15 @@
 <script setup>
 import { computed } from 'vue'
-import { useStore } from 'vuex'
+//import { useStore } from 'vuex'
 import MovieList from '../components/movies/MovieList.vue'
+import { useFavoritesStore } from '@/stores/modules/favorites'
 
-const store = useStore()
+//const store = useStore()
+const  favoritesStore = useFavoritesStore()
 
 const favoriteMovies = computed(() => {
-  return store.getters['favorites/favorites']
+  //return store.getters['favorites/favorites']
+  return favoritesStore.favorites
 })
 </script>
 

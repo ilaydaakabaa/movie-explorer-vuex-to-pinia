@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import MainLayout from './components/layout/MainLayout.vue'
-import AuthLayout from './components/layout/AuthLayout.vue'
+import MainLayout from '@/components/layout/MainLayout.vue'
+import AuthLayout from '@/components/layout/AuthLayout.vue'
 
 const route = useRoute()
 
@@ -12,7 +12,9 @@ const layoutComponent = computed(() => {
 </script>
 
 <template>
-  <component :is="layoutComponent" />
+  <component :is="layoutComponent">
+    <router-view></router-view>
+  </component>
 </template>
 
 <style>

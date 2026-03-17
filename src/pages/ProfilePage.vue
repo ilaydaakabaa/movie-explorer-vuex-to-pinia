@@ -1,14 +1,20 @@
 <script setup>
 import { computed } from 'vue'
-import { useStore } from 'vuex'
+//import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/modules/auth'
+import { useFavoritesStore } from '@/stores/modules/favorites'
 
-const store = useStore()
+const authStore = useAuthStore()
+const favoritesStore = useFavoritesStore()
 const router = useRouter()
 
-const email = computed(() => store.getters['auth/email'])
-const isAuthenticated = computed(() => store.getters['auth/isAuthenticated'])
-const favoriteMovies = computed(() => store.getters['favorites/favorites'])
+// const email = computed(() => store.getters['auth/email'])
+// const isAuthenticated = computed(() => store.getters['auth/isAuthenticated'])
+// const favoriteMovies = computed(() => store.getters['favorites/favorites'])
+const email = computed(() => authStore.email)
+const isAuthenticated = computed(() => authStore.isAuthenticated)
+const favoriteMovies = computed(() => favoritesStore.favorites)
 const favoriteCount = computed(() => favoriteMovies.value.length)
 
 const avatarLetter = computed(() => {
@@ -20,7 +26,8 @@ const avatarLetter = computed(() => {
 })
 
 function logout() {
-  store.dispatch('auth/logout')
+  //store.dispatch('auth/logout')
+  authStore.logout()
   router.push('/login')
 }
 </script>

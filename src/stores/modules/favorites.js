@@ -1,19 +1,23 @@
 const DATABASE_URL = import.meta.env.VITE_FIREBASE_DATABASE_URL
 
+import { defineStore } from 'pinia'
+import { useAuthStore } from './auth'
+
 async function parseJsonResponse(response) {
   const contentType = response.headers.get('content-type') || ''
 
   if (!contentType.includes('application/json')) {
-    const text = await response.text()
-    console.log('Favoriler endpoint JSON yerine şu cevabi dondurdu:', text)
+    await response.text()
     throw new Error('Sunucudan JSON yerine HTML geldi. Firebase URL ayarini kontrol edin.')
   }
 
   return response.json()
 }
 
-export default {
-  namespaced: true,
+//export default {
+  //namespaced: true,
+
+export const useFavoritesStore = defineStore('favorites', {
 
   state() {
     return {
@@ -22,41 +26,49 @@ export default {
   },
 
   getters: {
-    favorites(state) {
-      return state.favorites
-    },
+    // favorites(state) {
+    //   return state.favorites
+    // },
 
     isFavorite: (state) => (movieId) => {
       return state.favorites.some((movie) => movie && movie.id === movieId)
     }
   },
 
-  mutations: {
-    setFavorites(state, favorites) {
-      state.favorites = favorites
-    },
-    addFavorite(state, movie) {
-      const exist = state.favorites.some((m) => m.id === movie.id)
-      if (!exist) {
-        state.favorites.push(movie)
-      }
-    },
-    removeFavorite(state, movieId) {
-      state.favorites = state.favorites.filter((movie) => movie.id !== movieId)
-    },
-    clearFavorites(state) {
-      state.favorites = []
-    }
+  // mutations: {
+  //   setFavorites(state, favorites) {
+  //     state.favorites = favorites
+  //   },
+  //   addFavorite(state, movie) {
+  //     const exist = state.favorites.some((m) => m.id === movie.id)
+  //     if (!exist) {
+  //       state.favorites.push(movie)
+  //     }
+  //   },
+  //   removeFavorite(state, movieId) {
+  //     state.favorites = state.favorites.filter((movie) => movie.id !== movieId)
+  //   },
+  //   clearFavorites(state) {
+  //     state.favorites = []
+  //   }
 
-  },
+  // },
 
   actions: {
-    async loadFavorites({ commit, rootGetters }) {
-      const userId = rootGetters['auth/userId']
-      const token = rootGetters['auth/token']
+    setFavorites(favorites) {
+      this.favorites = favorites
+    },
+    clearFavorites() {
+      this.favorites = []
+    },
 
-      if(!userId || !token) {
-        commit('clearFavorites')
+    async loadFavorites() {
+      const authStore = useAuthStore()
+      const userId = authStore.userId
+      const token = authStore.token
+
+      if (!userId || !token) {
+        this.clearFavorites()
         return
       }
 
@@ -72,18 +84,19 @@ export default {
         throw new Error('Favoriler alınmadı')
       }
 
-      if(!data) {
-        commit('setFavorites', [])
-        return  // Eğer data null ise boş bir dizi olarak set ediyoruz ve fonksiyonu sonlandırıyoruz
+      if (!data) {
+        this.setFavorites([])
+        return
       }
 
       const favoritesArray = Object.values(data).filter(Boolean)
-      commit('setFavorites', favoritesArray)
-
+      this.setFavorites(favoritesArray)
     },
-    async addFavorite({ commit, rootGetters }, movie) {
-      const userId = rootGetters['auth/userId']
-      const token = rootGetters['auth/token']
+
+    async addFavorite(movie) {
+      const authStore = useAuthStore()
+      const userId = authStore.userId
+      const token = authStore.token
 
       const response = await fetch(`${DATABASE_URL}/favorites/${userId}/${movie.id}.json?auth=${token}`, {
         method: 'PUT',
@@ -97,12 +110,16 @@ export default {
         throw new Error('Favorilere eklenemedi')
       }
 
-      commit('addFavorite', movie)
+      const exist = this.favorites.some((m) => m && m.id === movie.id)
+      if (!exist) {
+        this.favorites.push(movie)
+      }
     },
 
-    async removeFavorite({ commit, rootGetters }, movieId) {
-      const userId = rootGetters['auth/userId']
-      const token = rootGetters['auth/token']
+    async removeFavorite(movieId) {
+      const authStore = useAuthStore()
+      const userId = authStore.userId
+      const token = authStore.token
 
       const response = await fetch(
         `${DATABASE_URL}/favorites/${userId}/${movieId}.json?auth=${token}`,
@@ -115,17 +132,18 @@ export default {
         throw new Error('Favori silinemedi.')
       }
 
-      commit('removeFavorite', movieId)
+      this.favorites = this.favorites.filter((movie) => movie && movie.id !== movieId)
     },
-    async toggleFavorite({ getters, dispatch }, movie) {
-      const isFav = getters.isFavorite(movie.id)
+
+    async toggleFavorite(movie) {
+      const isFav = this.isFavorite(movie.id)
 
       if (isFav) {
-        await dispatch('removeFavorite', movie.id)
+        await this.removeFavorite(movie.id)
       } else {
-        await dispatch('addFavorite', movie)
+        await this.addFavorite(movie)
       }
     }
 
   }
-}
+})

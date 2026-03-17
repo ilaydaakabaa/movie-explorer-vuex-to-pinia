@@ -1,8 +1,8 @@
 <script setup>
 import { ref } from 'vue'
-import { useStore } from 'vuex'
+import { useAuthStore } from '@/stores/modules/auth'
 import { useRouter } from 'vue-router'
-
+import { useFavoritesStore } from '@/stores/modules/favorites'
 const email = ref('')
 const password = ref('')
 const fieldErrors = ref({
@@ -11,7 +11,9 @@ const fieldErrors = ref({
 })
 const generalError = ref('')
 
-const store = useStore()
+// const store = useStore()
+const authStore = useAuthStore()
+const favoritesStore = useFavoritesStore()
 const router = useRouter()
 
 async function submitLogin() {
@@ -34,13 +36,14 @@ async function submitLogin() {
   }
 
   try {
-    await store.dispatch('auth/login', {
+   // await store.dispatch('auth/login', {
+    await authStore.login({
       email: email.value,
       password: password.value
     })
 
-    await store.dispatch('favorites/loadFavorites')
-
+   // await store.dispatch('favorites/loadFavorites')
+    await favoritesStore.loadFavorites()
     router.push('/movies')
   } catch (error) {
     generalError.value = error.message || 'Giris yapilirken bir hata olustu.'

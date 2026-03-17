@@ -1,8 +1,9 @@
 <script setup>
-import { useStore } from 'vuex'
 import { computed } from 'vue'
+import { useFavoritesStore } from '@/stores/modules/favorites'
 
-const store = useStore()
+const favoritesStore = useFavoritesStore()
+// const store = useStore()
 
 const props = defineProps({
   movie: {
@@ -14,10 +15,11 @@ const props = defineProps({
 })
 
 const isFavorite = computed(() => {
-  return store.getters['favorites/isFavorite'](props.movie.id)
+  //return store.getters['favorites/isFavorite'](props.movie.id)
+  return favoritesStore.isFavorite(props.movie.id)
 })
 function toggleFavorite() {
-  store.dispatch('favorites/toggleFavorite', props.movie)
+  favoritesStore.toggleFavorite(props.movie)
 }
 </script>
 
