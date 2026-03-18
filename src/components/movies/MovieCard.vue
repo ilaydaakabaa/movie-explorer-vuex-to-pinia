@@ -1,9 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useFavoritesStore } from '@/stores/modules/favorites'
+import { useWatchLatersStore } from '@/stores/modules/later'
 
 const favoritesStore = useFavoritesStore()
 // const store = useStore()
+const watchLatersStore = useWatchLatersStore()
 
 const props = defineProps({
   movie: {
@@ -18,8 +20,16 @@ const isFavorite = computed(() => {
   //return store.getters['favorites/isFavorite'](props.movie.id)
   return favoritesStore.isFavorite(props.movie.id)
 })
+const isWatchLater = computed(() => {
+  return watchLatersStore.isWatchLater(props.movie.id)
+})
+
 function toggleFavorite() {
   favoritesStore.toggleFavorite(props.movie)
+}
+
+function toggleWatchLater() {
+  watchLatersStore.toggleWatchLater(props.movie)
 }
 </script>
 
@@ -41,9 +51,18 @@ function toggleFavorite() {
         {{ movie.description }}
       </p>
 
-      <button class="favorite-button" @click="toggleFavorite">
+      <!-- <button class="favorite-button" @click="toggleFavorite">
         {{ isFavorite ? '⭐ Remove Favorite' : '☆ Add Favorite' }}
-      </button>
+      </button> -->
+      <div class="movie-card__actions">
+        <button class="favorite-button" @click="toggleFavorite">
+          {{ isFavorite ? '⭐ Remove Favorite' : '☆ Add Favorite' }}
+        </button>
+
+        <button class="watch-later-button" @click="toggleWatchLater">
+          {{ isWatchLater ? '🕒 Remove Watch Later' : '🕒 Add Watch Later' }}
+        </button>
+      </div>
 
       <router-link :to="`/movie/${movie.id}`" class="movie-card__button">
         View Details
@@ -112,6 +131,12 @@ function toggleFavorite() {
   min-height: 63px;
 }
 
+.movie-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .movie-card__button {
   display: inline-flex;
   align-items: center;
@@ -140,6 +165,10 @@ function toggleFavorite() {
 }
 
 .favorite-button:hover {
+  background: #1f2937;
+}
+
+.watch-later-button:hover {
   background: #1f2937;
 }
 </style>

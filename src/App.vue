@@ -6,13 +6,24 @@ import AuthLayout from '@/components/layout/AuthLayout.vue'
 
 const route = useRoute()
 
+// const layoutComponent = computed(() => {
+//   return route.meta.layout === 'main' ? MainLayout : AuthLayout
+// })
+
 const layoutComponent = computed(() => {
-  return route.meta.layout === 'auth' ? AuthLayout : MainLayout
+  switch (route.meta.layout) {
+    case 'main':
+      return MainLayout
+    case 'auth':
+      return AuthLayout
+    default:
+      return MainLayout
+  }
 })
 </script>
 
 <template>
-  <component :is="layoutComponent">
+  <component :is="layoutComponent" :key="route.meta.layout || 'default'">
     <router-view></router-view>
   </component>
 </template>

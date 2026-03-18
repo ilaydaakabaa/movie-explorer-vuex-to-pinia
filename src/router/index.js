@@ -50,6 +50,12 @@ const router = createRouter({
       meta: { layout: 'main',requiresAuth: true  } //requiresAuth: true eklicez
     },
     {
+      path:'/watch-later',
+      name:'watch-later',
+      component: () => import('../pages/WatchLaterPage.vue'),
+      meta: { layout: 'main' } //requiresAuth: true eklicez
+    },
+    {
       path: '/not-found',
       name: 'NotFound',
       component: () => import('../pages/NotFoundPage.vue'),
