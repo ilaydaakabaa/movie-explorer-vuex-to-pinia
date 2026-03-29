@@ -5,6 +5,7 @@
       <router-link to="/movies" class="sidebar__link">Movies</router-link>
       <router-link to="/favorites" class="sidebar__link">Favorites</router-link>
       <router-link to="/profile" class="sidebar__link">Profile</router-link>
+      <router-link to="/watch-later" class="sidebar__link">Watch Later</router-link>
     </nav>
   </aside>
 </template>

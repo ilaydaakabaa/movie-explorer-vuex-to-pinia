@@ -1,17 +1,17 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useStore } from 'vuex'
+import { useAuthStore } from '@/stores/modules/auth'
 import { useRouter } from 'vue-router'
 
-const store = useStore()
+const authStore = useAuthStore()
 const router = useRouter()
 
 const searchTerm = ref('')
 
-const isAuthenticated = computed(() => store.getters['auth/isAuthenticated'])
+const isAuthenticated = computed(() => authStore.isAuthenticated)
 
 function logout() {
-  store.dispatch('auth/logout')
+  authStore.logout()
   router.push('/login')
 }
 

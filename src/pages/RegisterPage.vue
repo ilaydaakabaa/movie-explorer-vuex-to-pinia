@@ -2,8 +2,13 @@
 //fieldErrors: email, password
 //generalError: API/Firebase’den gelen hata
 import { ref } from 'vue'
-import { useStore } from 'vuex'
+//import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/modules/auth'
+import { useFavoritesStore } from '@/stores/modules/favorites'  
+
+const authStore = useAuthStore()
+const favoritesStore = useFavoritesStore()
 
 const email = ref('')
 const password = ref('')
@@ -15,7 +20,7 @@ const fieldErrors = ref({
 })
 const generalError = ref('')
 
-const store = useStore()
+//const store = useStore()
 const router = useRouter()
 
 async function submitRegister() {
@@ -51,17 +56,17 @@ async function submitRegister() {
   }
 
   try {
-    await store.dispatch('auth/register', {
+    await authStore.register({
       email: email.value,
       password: password.value
     })
 
-    await store.dispatch('auth/login', {
+    await authStore.login({
       email: email.value,
       password: password.value
     })
 
-    await store.dispatch('favorites/loadFavorites')
+    await favoritesStore.loadFavorites()
 
     router.push('/movies')
 

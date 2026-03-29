@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import FavoritesPage from '../pages/FavoritesPage.vue'
 import ProfilePage from '../pages/ProfilePage.vue'
-import store from '@/stores'
+import { useAuthStore } from '../stores/modules/auth'
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -49,6 +50,12 @@ const router = createRouter({
       meta: { layout: 'main',requiresAuth: true  } //requiresAuth: true eklicez
     },
     {
+      path:'/watch-later',
+      name:'watch-later',
+      component: () => import('../pages/WatchLaterPage.vue'),
+      meta: { layout: 'main' } //requiresAuth: true eklicez
+    },
+    {
       path: '/not-found',
       name: 'NotFound',
       component: () => import('../pages/NotFoundPage.vue'),
@@ -62,8 +69,9 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => { // her sayfa geçişinden önce çalışır, router guard olarak kullanılır, auth durumunu kontrol eder ve gerekli yönlendirmeleri yapar
-  const isAuthenticated = store.getters['auth/isAuthenticated']
-
+  // const isAuthenticated = store.getters['auth/isAuthenticated']
+  const authStore = useAuthStore()
+  const isAuthenticated = authStore.isAuthenticated
   if (to.meta.requiresAuth && !isAuthenticated) {
     return('/login') // eğer sayfa auth gerektiriyorsa ve kullanıcı auth değilse login sayfasına yönlendir
   } else if (

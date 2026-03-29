@@ -1,0 +1,15 @@
+import store ları kaldırdık. => import { useAuthStore } from '@/stores/auth' gibi değiştirdik
+
+*Router index.js te store u kaldırıp
+ import { useAuthStore } from '../stores/modules/auth'
+ getters ile erişilen isAuthenticated a authstore ile eriştik
+
+ *hedar içinde authstore tanımlaması yapılıp getter içeren  computedı değiştirdik
+
+ *piniada dispatch yok
+
+ *favorites.js içinde 
+  async addFavorite({ commit, rootGetters }, movie) {
+      const userId = rootGetters['auth/userId']
+      const token = rootGetters['auth/token'] }
+      
